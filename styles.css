@@ -1,0 +1,496 @@
+/* ===== CRITICAL LCP OPTIMIZATION ===== */
+/* Style LCP element immediately with standard fonts */
+h1.gds-display-m,
+.gds-display-m,
+.logo-pill-label-container span {
+    font-family: var(--font-stack) !important;
+    color: var(--text-primary) !important;
+    font-weight: 600;
+}
+
+/* ===== CSS VARIABLES ===== */
+:root {
+    --glass-bg: rgba(18, 18, 24, 0.85);
+    --glass-bg-hover: rgba(30, 30, 40, 0.95);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.4);
+    --accent-primary: #8ab4f8;
+    --accent-glow: rgba(138, 180, 248, 0.25);
+    --text-primary: #e8eaed;
+    --text-secondary: #9aa0a6;
+    --text-code: #a5d6ff;
+    --font-stack: 'Inter', 'Roboto', system-ui, -apple-system, sans-serif;
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --radius-sm: 8px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+}
+
+/* ===== BASE OPTIMIZATIONS ===== */
+* {
+    -webkit-font-smoothing: antialiased;
+    box-sizing: border-box;
+}
+
+::selection {
+    background: var(--accent-primary);
+    color: #000;
+}
+
+body {
+    contain: layout style;
+    background-color: #0c0c0f;
+    background-image:
+        radial-gradient(circle at 10% 20%, rgba(40, 42, 60, 0.4) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(60, 40, 70, 0.3) 0%, transparent 40%);
+    font-family: var(--font-stack);
+    color: var(--text-primary);
+}
+
+/* ===== CONVERSATION CARDS - SURGICAL FIX ===== */
+/* User Prompt */
+user-query.user-query-styled {
+    display: block;
+    margin: var(--spacing-md) 0;
+    padding: 0 var(--spacing-md);
+    position: relative;
+}
+
+user-query.user-query-styled .user-query-container {
+    background: rgba(138, 180, 248, 0.08) !important;
+    border: 1px solid rgba(138, 180, 248, 0.15) !important;
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md) var(--spacing-lg) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-top: var(--spacing-sm);
+}
+
+/* Reset all nested containers within the user query */
+user-query.user-query-styled .user-query-container *,
+user-query.user-query-styled .user-query-bubble-with-background,
+user-query.user-query-styled .query-content {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Model Response - UNIFIED CARD STYLE */
+model-response.model-response-styled {
+    display: block;
+    margin: var(--spacing-md) 0;
+    padding: 0 var(--spacing-md) !important;
+}
+
+/* Make the actual response container have the glass effect */
+model-response.model-response-styled response-container,
+model-response.model-response-styled .response-container {
+    background: var(--glass-bg) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: var(--radius-md);
+    box-shadow: var(--glass-shadow);
+    padding: var(--spacing-md) var(--spacing-lg) !important;
+    margin: 0 !important;
+}
+
+/* Make internal response-container transparent to avoid "box-in-box" */
+model-response.model-response-styled response-container,
+model-response.model-response-styled .response-container {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+model-response.model-response-styled .presented-response-container {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Model Thoughts (Raisonnement) - CLEAN INTEGRATION */
+.model-thoughts,
+model-thoughts {
+    margin: var(--spacing-md) 0 var(--spacing-sm) 0 !important;
+    background: transparent !important;
+    /* Reset outer background */
+    border: none !important;
+}
+
+.thoughts-header {
+    background: rgba(255, 255, 255, 0.05) !important;
+    /* NO backdrop-filter here to avoid double-blur ghosting */
+    border: 1px solid var(--glass-border) !important;
+    border-radius: var(--radius-sm) !important;
+    padding: 0 var(--spacing-md) !important;
+    display: inline-flex !important;
+    align-items: center;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    min-height: 36px;
+}
+
+.thoughts-header:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: var(--accent-primary) !important;
+}
+
+/* Specific reset for the button inside the header */
+.thoughts-header-button,
+.thoughts-header-button .mdc-button__ripple,
+.thoughts-header-button .mdc-button__label,
+.thoughts-header-button .mat-mdc-button-persistent-ripple,
+.thoughts-header-button .mat-mdc-button-touch-target {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.thoughts-header-button-label span {
+    font-size: 0.85em !important;
+    font-weight: 600 !important;
+    color: var(--text-secondary) !important;
+}
+
+.thoughts-header-button-icon {
+    color: var(--text-secondary) !important;
+    margin-left: var(--spacing-sm);
+    background: transparent !important;
+}
+
+/* Action Buttons Reset (Edit/Copy/Share) */
+button[mat-icon-button],
+.user-query-styled button,
+.model-response-styled button:not(.thoughts-header-button) {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+button[mat-icon-button] *,
+button[mat-icon-button] .mat-mdc-button-persistent-ripple,
+button[mat-icon-button] .mat-mdc-button-touch-target {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+/* Hide disclaimer and extra elements */
+freemium-rag-disclaimer,
+.freemium-rag-disclaimer,
+.disclaimer-container {
+    display: none !important;
+    height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* ===== LANDING PAGE FIX ===== */
+.gds-display-m,
+h1.gds-display-m {
+    text-align: center !important;
+    margin-bottom: 32px !important;
+    width: 100%;
+}
+
+.welcome-content-container,
+[class*="welcome"],
+main.gemini-ux-main>div:first-child {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 40vh;
+}
+
+/* ===== INPUT AREA REFINEMENT ===== */
+.gemini-ux-input {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto !important;
+}
+
+.gemini-ux-input .text-input-field_textarea-wrapper,
+.gemini-ux-input .text-input-field-main-area {
+    background: transparent !important;
+    border: none !important;
+}
+
+.gemini-ux-input button,
+.gemini-ux-input [role="button"],
+.uploader-button-container button {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* Remove the "transparent box" around upload button */
+.uploader-button-container,
+.uploader-button-wrapper,
+.uploader-button-container *,
+.uploader-button-wrapper * {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Ensure only the actual button has styling */
+.uploader-button-container button[mat-icon-button],
+.uploader-button-wrapper button[mat-icon-button] {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: var(--radius-sm);
+    transition: all 0.2s ease;
+}
+
+.uploader-button-container button[mat-icon-button]:hover,
+.uploader-button-wrapper button[mat-icon-button]:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: var(--accent-primary) !important;
+}
+
+.ql-editor,
+[role="textbox"] {
+    background: rgba(30, 30, 35, 0.8) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: var(--radius-lg) !important;
+    color: var(--text-primary) !important;
+    padding: 12px 20px !important;
+    min-height: 48px;
+}
+
+/* Canvas button & other chips */
+[class*="canvas-chip"]:not(button),
+.canvas-tag:not(button),
+[class*="chip"]:not(button) {
+    background: rgba(138, 180, 248, 0.1) !important;
+    border: 1px solid rgba(138, 180, 248, 0.3) !important;
+    border-radius: var(--radius-sm);
+    padding: 4px var(--spacing-sm) !important;
+}
+
+/* ===== USER QUERY FIXES ===== */
+/* Icon positioning (Edit/Copy) */
+user-query.user-query-styled .query-content-container {
+    position: relative;
+}
+
+user-query.user-query-styled [aria-label*="Editer"],
+user-query.user-query-styled [aria-label*="Edit"],
+user-query.user-query-styled button[mat-icon-button] {
+    opacity: 0.5;
+    transition: opacity 0.2s;
+}
+
+user-query.user-query-styled:hover [aria-label*="Edit"],
+user-query.user-query-styled:hover button[mat-icon-button] {
+    opacity: 1;
+}
+
+/* Content spacing */
+model-response.model-response-styled .message-content {
+    padding-top: var(--spacing-sm) !important;
+}
+
+/* ===== SIDEBAR & HEADER ===== */
+.gemini-ux-sidebar {
+    background: rgba(12, 12, 15, 0.6) !important;
+    backdrop-filter: blur(25px) !important;
+    border-right: 1px solid var(--glass-border) !important;
+}
+
+header {
+    background: rgba(12, 12, 15, 0.8) !important;
+    backdrop-filter: blur(15px) !important;
+    border-bottom: 1px solid var(--glass-border) !important;
+    z-index: 100;
+}
+
+/* ===== DIALOGS & MENUS ===== */
+[role="dialog"],
+[role="menu"],
+.mat-mdc-menu-panel,
+.mat-mdc-dialog-surface {
+    background: var(--glass-bg-hover);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--glass-shadow);
+    animation: fadeInScale 0.2s cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* ===== BUTTONS ===== */
+button,
+.mdc-button,
+.mat-mdc-button {
+    border-radius: var(--radius-sm);
+    letter-spacing: 0.3px;
+    transition: background 0.2s, transform 0.1s;
+}
+
+button:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* Primary/Send buttons */
+.send-button,
+[aria-label*="Send"],
+[aria-label*="Envoyer"] {
+    background: var(--accent-primary);
+    color: #121212;
+    font-weight: 700;
+}
+
+.send-button:hover {
+    background: #aecbfa;
+    box-shadow: 0 0 12px var(--accent-glow);
+}
+
+/* Upload & tool buttons */
+.upload-button,
+.uploader-button-container button,
+.toolbox-drawer-button {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    transition: all 0.2s ease;
+}
+
+.upload-button:hover,
+.toolbox-drawer-button:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--accent-primary);
+}
+
+/* ===== TABLES & CODE ===== */
+table {
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+table thead {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+table th,
+table td {
+    border: 1px solid var(--glass-border);
+    padding: var(--spacing-sm) var(--spacing-md);
+    text-align: left;
+}
+
+table tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+pre,
+code,
+.hljs {
+    background: #0f1115 !important;
+    border-radius: var(--radius-sm);
+    padding: 12px !important;
+}
+
+/* Syntax highlighting */
+.hljs-keyword,
+.token.keyword {
+    color: #ff79c6;
+}
+
+.hljs-string,
+.token.string {
+    color: #50fa7b;
+}
+
+.hljs-title,
+.token.function {
+    color: #8be9fd;
+}
+
+.hljs-comment {
+    color: var(--text-secondary);
+}
+
+/* ===== LINKS ===== */
+a {
+    color: var(--accent-primary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: #aecbfa;
+    text-decoration: underline;
+}
+
+/* ===== SCROLLBARS ===== */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* ===== ACTION CARDS ===== */
+.action-card,
+action-card,
+.attachment-container {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
+    margin: var(--spacing-md) 0;
+}
+
+/* ===== AVATARS ===== */
+.bard-avatar,
+bard-avatar {
+    filter: drop-shadow(0 2px 8px rgba(138, 180, 248, 0.3));
+}
+
+/* ===== CLUTTER REMOVAL ===== */
+.footer-legal,
+[class*="disclaimer"],
+.bottom-links,
+freemium-rag-disclaimer {
+    display: none !important;
+}
